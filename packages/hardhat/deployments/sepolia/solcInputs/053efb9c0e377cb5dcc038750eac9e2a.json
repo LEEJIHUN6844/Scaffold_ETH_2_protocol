@@ -1,0 +1,36 @@
+{
+  "language": "Solidity",
+  "sources": {
+    "contracts/TipJar.sol": {
+      "content": "// SPDX-License-Identifier: MIT\npragma solidity ^0.8.19;\n\ncontract TipJar {\n    // 팁 정보를 저장할 구조체\n    struct Tip {\n        address sender;    // 보낸 사람\n        string message;    // 응원 메시지\n        uint256 amount;    // 금액 (Wei 단위)\n        uint256 timestamp; // 보낸 시간\n    }\n\n    // 팁 목록 저장\n    Tip[] private tips;\n    address public owner;\n\n    // 새로운 팁이 올 때마다 발생시킬 이벤트 (프론트엔드 연동용)\n    event NewTip(address indexed from, uint256 timestamp, string message, uint256 amount);\n\n    constructor() {\n        owner = msg.sender; // 컨트랙트 배포자를 주인으로 설정\n    }\n\n    // 팁 보내기 함수 (확장 기능: 메시지 포함)\n    function sendTip(string memory _message) public payable {\n        require(msg.value > 0, unicode\"0보다 큰 금액을 보내야 합니다.\");\n        tips.push(Tip(\n            msg.sender,\n            _message,\n            msg.value,\n            block.timestamp\n        ));\n\n        emit NewTip(msg.sender, block.timestamp, _message, msg.value);\n    }\n\n    // 모든 팁 내역 확인 함수\n    function getAllTips() public view returns (Tip[] memory) {\n        return tips;\n    }\n\n    // 모인 팁 출금 (주인만 가능)\n    function withdrawTips() public {\n        require(msg.sender == owner, unicode\"주인만 출금할 수 있습니다.\");\n        payable(owner).transfer(address(this).balance);\n    }\n}"
+    }
+  },
+  "settings": {
+    "optimizer": {
+      "enabled": true,
+      "runs": 200
+    },
+    "evmVersion": "paris",
+    "outputSelection": {
+      "*": {
+        "*": [
+          "abi",
+          "evm.bytecode",
+          "evm.deployedBytecode",
+          "evm.methodIdentifiers",
+          "metadata",
+          "devdoc",
+          "userdoc",
+          "storageLayout",
+          "evm.gasEstimates"
+        ],
+        "": [
+          "ast"
+        ]
+      }
+    },
+    "metadata": {
+      "useLiteralContent": true
+    }
+  }
+}
